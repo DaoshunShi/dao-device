@@ -130,6 +130,7 @@ data class JinBoRuntime(
     tcpServer?.updatePort(newCfg.port, newCfg.logTcp)
 
     updateDoors(newCfg.doorCount)
+    config.ver2026 = newCfg.ver2026
   }
 
   /** 将门列表调整到指定数量；减少门时同步移除对应门的计时。 */

@@ -6,13 +6,22 @@ Content-Type: application/json
   "destFloor": 3
 }
 
-### 双门电梯 B：前往 5 楼（需先将“电梯门数量”配置为 2，到站后保持 0、1 号门常开）
+### 双门电梯 B：前往 5 楼（需先将“电梯门数量”配置为 2，到站后打开 0、1 号门）
 POST http://localhost:7070/api/lift/B/request
 Content-Type: application/json
 
 {
   "destFloor": 5,
   "doorCodes": [0, 1]
+}
+
+### 双门电梯 B：前往 5 楼（需先将“电梯门数量”配置为 2，到站后打开 1 号门）
+POST http://localhost:7070/api/lift/B/request
+Content-Type: application/json
+
+{
+  "destFloor": 5,
+  "doorCodes": [1]
 }
 
 ### 关闭电梯 B 的全部门（关门指令不区分门）

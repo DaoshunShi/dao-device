@@ -13,7 +13,9 @@
   "openCost": 1000,
   "closeCost": 1000,
   "closeDelay": 3000,
+  "doorCount": 2,
+  "ver2026": true,
   "logTcp": false,
   "connLimit": 1,
-  "disabled": true
+  "disabled": false
 }

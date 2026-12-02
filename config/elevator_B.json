@@ -16,6 +16,8 @@
   "openCost": 800,
   "closeCost": 800,
   "closeDelay": 2000,
+  "doorCount": 2,
+  "ver2026": true,
   "logTcp": true,
   "connLimit": 2
 }

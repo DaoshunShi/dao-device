@@ -44,12 +44,18 @@ object JinBoCommandService {
         }
       }
     } catch (e: Exception) {
-      JinBoRecorder.logEvent(liftId, LiftEvent("request-failed", "hash=${req.hashCode()}, req=$reqJson, error=${e.message}"))
+      JinBoRecorder.logEvent(
+        liftId,
+        LiftEvent("request-failed", "hash=${req.hashCode()}, req=$reqJson, error=${e.message}"),
+      )
       throw e
     }
     JinBoRecorder.logEvent(
       liftId,
-      LiftEvent("request-complete", "hash=${req.hashCode()}, req=$reqJson, resp=${JsonHelper.writeValueAsString(response)}"),
+      LiftEvent(
+        "request-complete",
+        "hash=${req.hashCode()}, req=$reqJson, resp=${JsonHelper.writeValueAsString(response)}",
+      ),
     )
     if (response.code == "0") {
       JinBoRecorder.logEvent(liftId, LiftEvent(req.source.name, reqJson))
@@ -165,7 +171,10 @@ object JinBoCommandService {
       JinBoLiftStatus.Down -> ", 方向=下行"
       else -> ""
     }
-    JinBoRecorder.logEvent(liftId, LiftEvent("按钮按下", "电梯=$liftId, 面板=${req.source.panelName}, 楼层=${req.destFloor}$direction"))
+    JinBoRecorder.logEvent(
+      liftId,
+      LiftEvent("按钮按下", "电梯=$liftId, 面板=${req.source.panelName}, 楼层=${req.destFloor}$direction"),
+    )
   }
 
   private fun mustGetLift(liftId: String): JinBoRuntime =

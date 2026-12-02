@@ -16,6 +16,7 @@ class JinBoConfigPanel(val config: JinBoConfig) :
   // 配置字段输入框
   private val fieldInputs: MutableMap<ConfigField, JTextField> = linkedMapOf()
   private var logTcpInput: JCheckBox? = null
+  private val ver2026Input = JCheckBox("使用 26 版协议", config.ver2026).apply { isEnabled = false }
   private val emergencyStopButton = JButton()
 
   // 状态：true为编辑状态，false为查看状态
@@ -63,6 +64,7 @@ class JinBoConfigPanel(val config: JinBoConfig) :
     logTcpInput = JCheckBox("打印 TCP 报文")
     logTcpInput?.isSelected = config.logTcp
     add(logTcpInput)
+    add(ver2026Input)
 
     // 管理楼层按钮（始终显示）
     val manageFloorsButton = JButton("管理楼层")
@@ -93,6 +95,7 @@ class JinBoConfigPanel(val config: JinBoConfig) :
 
     // 状态切换逻辑
     addPropertyChangeListener("editMode") { evt ->
+      ver2026Input.isEnabled = isEditMode
       if (java.lang.Boolean.TRUE == evt.newValue) {
         // 进入编辑状态
         editButton.isVisible = false
@@ -135,14 +138,15 @@ class JinBoConfigPanel(val config: JinBoConfig) :
   private fun exitEditMode() {
     isEditMode = false
     firePropertyChange("editMode", true, false)
+    updateConfig()
   }
 
   // 保存配置
   private fun saveConfig() {
     val editedConfig = try {
-      CONFIG_FIELDS.fold(config) { current, configField ->
+      CONFIG_FIELDS.fold(config.copy(ver2026 = false)) { current, configField ->
         configField.apply(current, fieldInputs.getValue(configField).text)
-      }.copy(logTcp = logTcpInput?.isSelected ?: false)
+      }.copy(logTcp = logTcpInput?.isSelected ?: false, ver2026 = ver2026Input.isSelected)
     } catch (e: NumberFormatException) {
       JOptionPane.showMessageDialog(this, "配置项必须是有效数字", "配置错误", JOptionPane.ERROR_MESSAGE)
       return
@@ -162,8 +166,6 @@ class JinBoConfigPanel(val config: JinBoConfig) :
       return
     }
 
-    updateConfig()
-
     // 退出编辑模式
     exitEditMode()
   }
@@ -172,6 +174,7 @@ class JinBoConfigPanel(val config: JinBoConfig) :
   private fun updateConfig() {
     if (!isEditMode) {
       fieldInputs.forEach { (configField, field) -> field.text = configField.value(config).toString() }
+      ver2026Input.isSelected = config.ver2026
     }
   }
 

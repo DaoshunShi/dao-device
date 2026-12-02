@@ -241,33 +241,47 @@ class ServerHandler(val liftId: String, val server: JinBoTcpServer) : SimpleChan
     // logger.debug("Data Length: ${msg.dataLength}")
     // logger.debug("Data: ${msg.data}")
 
-    val respStr = when (msg.command) {
+    val lift = JinBoServer.lifts[liftId] ?: error("电梯 $liftId 不存在")
+    val ver2026 = lift.config.ver2026
+    val reply = when (msg.command) {
       0x3e8 -> {
-        // 到指定楼层
-        val req: JinBoTcpGoToReq = JsonHelper.mapper.readValue(msg.data, jacksonTypeRef())
-        val resp = JinBoCommandService.request(
-          liftId,
-          JinBoReq(req.destFloor.toInt(), doorCodes = req.doorCodes),
-        )
-        JsonHelper.writeValueAsString(resp)
+        val resp = if (ver2026) {
+          val payload = JsonHelper.mapper.readTree(msg.data)
+          val floor = payload.path("destFloor")
+          if (!floor.isIntegralNumber || !floor.canConvertToInt() || floor.intValue() < 1) {
+            JinBoResp("400", "26 版协议的目标楼层必须是正整数")
+          } else {
+            val req = JsonHelper.mapper.treeToValue(payload, JinBoTcpGoToReq::class.java)
+            JinBoCommandService.request(liftId, JinBoReq(floor.intValue(), doorCodes = req.doorCodes))
+          }
+        } else {
+          val req: JinBoTcpGoToReq = JsonHelper.mapper.readValue(msg.data, jacksonTypeRef())
+          JinBoCommandService.request(liftId, JinBoReq(req.destFloor.toInt(), doorCodes = req.doorCodes))
+        }
+        if (ver2026) resp.toResp26() else resp
       }
 
       0x3e9 -> {
         // 关门
         val resp = JinBoCommandService.close(liftId)
         JinBoRecorder.logEvent(liftId, LiftEvent("tcp-close", JsonHelper.writeValueAsString(resp)))
-        JsonHelper.writeValueAsString(resp)
+        if (ver2026) resp.toResp26() else resp
       }
 
-      0x7d0 -> {
-        // 获取电梯状态
-        JsonHelper.writeValueAsString(JinBoCommandService.status(liftId))
+      0x7d0 -> synchronized(lift) {
+        val status = JinBoCommandService.status(liftId)
+        if (ver2026) {
+          status.toResp26(JinBoRequestSelector.nextStop(lift)?.floor?.index)
+        } else {
+          JinBoLegacyStatusResp(status.code, status.msg, status.currentFloor, status.doorStatus)
+        }
       }
 
       else -> {
         ""
       }
     }
+    val respStr = JsonHelper.writeValueAsString(reply)
 
     // 示例响应
     val response = ProtocolMessage(
@@ -317,4 +331,11 @@ class ServerHandler(val liftId: String, val server: JinBoTcpServer) : SimpleChan
 data class JinBoTcpGoToReq(
   val destFloor: String,
   val doorCodes: List<Int> = emptyList(),
+)
+
+private data class JinBoLegacyStatusResp(
+  val code: String,
+  val msg: String,
+  val currentFloor: String,
+  val doorStatus: JinBoDoorStatus,
 )

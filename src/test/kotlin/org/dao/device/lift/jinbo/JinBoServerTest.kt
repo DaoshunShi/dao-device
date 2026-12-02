@@ -1,9 +1,9 @@
 package org.dao.device.lift.jinbo
 
-import org.dao.device.common.JsonHelper
 import org.dao.device.common.GuiEventListener
-import org.dao.device.lift.jinbo.fe.JinBoEventBus
+import org.dao.device.common.JsonHelper
 import org.dao.device.lift.jinbo.event.LiftEvent
+import org.dao.device.lift.jinbo.fe.JinBoEventBus
 import org.junit.jupiter.api.Test
 import java.io.File
 import java.util.Date
@@ -196,7 +196,8 @@ class JinBoServerTest {
     for (direction in listOf(JinBoLiftStatus.Up, JinBoLiftStatus.Down)) {
       for (distance in listOf(3.0 - JinBoConstants.FLOOR_EPSILON / 2, 3.0, 100.0)) {
         val initialFloor = if (direction == JinBoLiftStatus.Up) 1 else 3
-        val runtime = newRuntime(initialFloor = initialFloor, liftSpeed = distance / JinBoConstants.DEFAULT_MOVE_SECONDS)
+        val runtime =
+          newRuntime(initialFloor = initialFloor, liftSpeed = distance / JinBoConstants.DEFAULT_MOVE_SECONDS)
         runtime.liftStatus = direction
 
         JinBoMoveService.advance(runtime, stopHeight = null)
@@ -214,7 +215,8 @@ class JinBoServerTest {
       for (distance in listOf(3.0 - JinBoConstants.FLOOR_EPSILON / 2, 3.0, 4.5, 100.0)) {
         val initialFloor = if (direction == JinBoLiftStatus.Up) 1 else 3
         val fartherFloor = if (direction == JinBoLiftStatus.Up) 3 else 1
-        val runtime = newRuntime(initialFloor = initialFloor, liftSpeed = distance / JinBoConstants.DEFAULT_MOVE_SECONDS)
+        val runtime =
+          newRuntime(initialFloor = initialFloor, liftSpeed = distance / JinBoConstants.DEFAULT_MOVE_SECONDS)
         runtime.liftStatus = direction
         runtime.direction = direction
         runtime.reqs.add(JinBoReq(fartherFloor))
@@ -314,7 +316,10 @@ class JinBoServerTest {
         JinBoEventBus.setReplayMode(LIFT_ID, true)
 
         assertEquals("409", JinBoCommandService.pressButton(LIFT_ID, JinBoReq(2, JinBoReqSource.InDoor)).code)
-        assertEquals("409", JinBoCommandService.pressButton(LIFT_ID, JinBoReq(2, JinBoReqSource.OutDoor, JinBoLiftStatus.Down)).code)
+        assertEquals(
+          "409",
+          JinBoCommandService.pressButton(LIFT_ID, JinBoReq(2, JinBoReqSource.OutDoor, JinBoLiftStatus.Down)).code,
+        )
         assertEquals("409", JinBoCommandService.pressOpen(LIFT_ID).code)
         assertEquals("409", JinBoCommandService.pressClose(LIFT_ID, fromTcp = true).code)
         assertTrue(runtime.reqs.isEmpty())
@@ -504,7 +509,8 @@ class JinBoServerTest {
       for (distance in listOf(3.0, 4.5, 10.0)) {
         val initialFloor = if (direction == JinBoLiftStatus.Up) 1 else 3
         val fartherFloor = if (direction == JinBoLiftStatus.Up) 3 else 1
-        val runtime = newRuntime(initialFloor = initialFloor, liftSpeed = distance / JinBoConstants.DEFAULT_MOVE_SECONDS)
+        val runtime =
+          newRuntime(initialFloor = initialFloor, liftSpeed = distance / JinBoConstants.DEFAULT_MOVE_SECONDS)
         runtime.liftStatus = direction
         runtime.direction = direction
         runtime.reqs.add(JinBoReq(fartherFloor))

@@ -1,17 +1,16 @@
 package org.dao.device.lift.jinbo
 
 import org.dao.device.common.JsonHelper
-import org.dao.device.lift.jinbo.JinBoDoorStatus
+import org.dao.device.lift.jinbo.event.LiftEvent
 import org.dao.device.lift.jinbo.fe.JinBoEventBus
 import org.dao.device.lift.jinbo.fe.LiftEventLogPanel
 import org.dao.device.lift.jinbo.fe.LiftReplayPanel
-import org.dao.device.lift.jinbo.event.LiftEvent
+import org.junit.jupiter.api.Assumptions.assumeFalse
 import org.junit.jupiter.api.Test
 import java.io.File
 import javax.swing.JFrame
 import javax.swing.SwingUtilities
 import javax.swing.text.StyleConstants
-import org.junit.jupiter.api.Assumptions.assumeFalse
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -178,7 +177,7 @@ class JinBoReplayerTest {
       curFloor = 2,
       h = 3.0,
       liftStatus = JinBoLiftStatus.Up,
-            emergencyStopped = false,
+      emergencyStopped = false,
       reqs = listOf(
         JinBoRequestEntry(JinBoReq(3, JinBoReqSource.OutDoor, JinBoLiftStatus.Up, listOf(0))),
         JinBoRequestEntry(JinBoReq(4, JinBoReqSource.InDoor, doorCodes = listOf(1))),
@@ -232,7 +231,7 @@ class JinBoReplayerTest {
       curFloor = 2,
       h = 3.0,
       liftStatus = JinBoLiftStatus.Idle,
-            emergencyStopped = false,
+      emergencyStopped = false,
       buttons = listOf(
         JinBoRequestEntry(JinBoReq(2, JinBoReqSource.InDoor)),
         JinBoRequestEntry(JinBoReq(0, JinBoReqSource.InDoor)).copy(action = "关门"),
@@ -470,7 +469,13 @@ class JinBoReplayerTest {
         } finally {
           JinBoEventBus.removeListener(LIFT_ID, listener)
           replay.close()
-          if (previousRuntime == null) JinBoServer.lifts.remove(LIFT_ID) else JinBoServer.lifts[LIFT_ID] = previousRuntime
+          if (previousRuntime ==
+            null
+          ) {
+            JinBoServer.lifts.remove(LIFT_ID)
+          } else {
+            JinBoServer.lifts[LIFT_ID] = previousRuntime
+          }
         }
       }
     }
@@ -484,7 +489,7 @@ class JinBoReplayerTest {
       curFloor = 2,
       h = 3.0,
       liftStatus = JinBoLiftStatus.Down,
-            emergencyStopped = false,
+      emergencyStopped = false,
       reqs = emptyList(),
       logs = listOf("replay-log"),
     )
@@ -534,7 +539,7 @@ class JinBoReplayerTest {
       curFloor = 2,
       h = 3.0,
       liftStatus = JinBoLiftStatus.Down,
-            emergencyStopped = false,
+      emergencyStopped = false,
       reqs = emptyList(),
       logs = emptyList(),
     )
@@ -591,7 +596,7 @@ class JinBoReplayerTest {
       curFloor = 2,
       h = 3.0,
       liftStatus = JinBoLiftStatus.Down,
-            emergencyStopped = false,
+      emergencyStopped = false,
       reqs = emptyList(),
       logs = listOf("replay-log"),
     )
@@ -643,7 +648,7 @@ class JinBoReplayerTest {
       curFloor = 2,
       h = 3.0,
       liftStatus = JinBoLiftStatus.Down,
-            emergencyStopped = false,
+      emergencyStopped = false,
       reqs = emptyList(),
       logs = listOf("replay-log"),
     )
@@ -693,7 +698,7 @@ class JinBoReplayerTest {
       h = 3.0,
       liftStatus = JinBoLiftStatus.Up,
       direction = JinBoLiftStatus.Down,
-            emergencyStopped = false,
+      emergencyStopped = false,
       reqs = emptyList(),
       logs = emptyList(),
     )
@@ -749,7 +754,7 @@ class JinBoReplayerTest {
         curFloor = 1,
         h = 0.0,
         liftStatus = JinBoLiftStatus.Idle,
-                emergencyStopped = false,
+        emergencyStopped = false,
         reqs = emptyList(),
         logs = emptyList(),
       )
@@ -776,7 +781,7 @@ class JinBoReplayerTest {
     curFloor = 1,
     h = 0.0,
     liftStatus = JinBoLiftStatus.Idle,
-        emergencyStopped = false,
+    emergencyStopped = false,
     reqs = emptyList(),
     logs = listOf(log),
   )

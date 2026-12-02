@@ -28,9 +28,12 @@ data class JinBoConfig(
   @Volatile
   var doorCount: Int = 1, // 电梯门的数量，门编号从 0 开始
   val initialFloor: Int? = null, // 启动时所在楼层，按 floors 中的 index 匹配；未配置时使用首个可用楼层
+  @Volatile
+  var ver2026: Boolean = false,
 ) {
   init {
     require(doorCount >= 1) { "电梯门数量必须大于等于 1" }
+    require(!ver2026 || doorCount <= 2) { "26 版协议最多支持两扇门" }
     require(floors.isNotEmpty()) { "电梯楼层配置不能为空" }
     if (initialFloor != null) {
       val floor = floors.firstOrNull { it.index == initialFloor }
@@ -269,7 +272,11 @@ data class JinBoSnapshot(
 // -----------------------------------------------------------------------------
 
 /** 控制电梯到指定楼层/关门的响应。 */
-data class JinBoResp(val code: String = "0", val msg: String = "noError")
+data class JinBoResp(val code: String = "0", val msg: String = "noError") {
+  fun toResp26(): JinBoResp26 = JinBoResp26(code.toInt(), msg)
+}
+
+data class JinBoResp26(val retCode: Int, val retMsg: String)
 
 /** 电梯状态的响应。 */
 data class JinBoStatusResp(
@@ -286,6 +293,42 @@ data class JinBoStatusResp(
   val people: Int = 0,
   val code: String = "0", // 兼容旧响应字段
   val msg: String = "noError", // 兼容旧响应字段
+) {
+  fun toResp26(destFloor: Int? = this.destFloor): JinBoStatusResp26 {
+    val reportedDoors = doors.take(2)
+    val doorFault = reportedDoors.any { it.openStatus == JinBoDoorStatus.ERROR.openStatus }
+    return JinBoStatusResp26(
+      retCode = retCode,
+      retMsg = retMsg,
+      currentFloor = currentFloor.toInt(),
+      doors = if (reportedDoors.size == 1) reportedDoors + JinBoDoorResp(1, 0) else reportedDoors,
+      destFloor = destFloor,
+      disabled = disabled,
+      autoMode = autoMode,
+      fault = fault || doorFault,
+      faultCode = null,
+      faultMsg = when {
+        emergencyStopped -> "电梯处于急停状态"
+        doorFault -> "电梯门故障"
+        else -> null
+      },
+      people = people != 0,
+    )
+  }
+}
+
+data class JinBoStatusResp26(
+  val retCode: Int,
+  val retMsg: String,
+  val currentFloor: Int,
+  val doors: List<JinBoDoorResp>,
+  val destFloor: Int?,
+  val disabled: Boolean,
+  val autoMode: Boolean,
+  val fault: Boolean,
+  val faultCode: String?,
+  val faultMsg: String?,
+  val people: Boolean,
 )
 
 /** 外部查询协议中的门状态：0=未启用，1=已开门，2=已关门，3=开门中，4=关门中。 */
